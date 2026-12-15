@@ -1,0 +1,369 @@
+<!-- Recensioni Tripadvisor - Slider (Piccola Osteria Andes). HTML, CSS e JS autonomi: nessun file esterno.
+     COME AGGIUNGERE UNA RECENSIONE: copia un intero blocco <div class="poa-rv__item"> ... </div> qui sotto,
+     incollalo dopo l'ultimo (o prima del primo) e cambia: nome (.poa-rv__name), data (attributo data-poa-time =
+     timestamp in secondi; datetime e testo della data sono il fallback senza JavaScript), voto (le 5 pallini
+     .poa-rv__dot: aggiungi la classe is-empty a quelle vuote; aggiorna anche aria-label "Valutazione: N su 5"),
+     foto (src di .poa-rv__img; se manca o non si carica compare l'iniziale), titolo e testo dentro .poa-rv__text
+     (<strong>Titolo</strong><br>Testo). Aggiorna "N di 10" negli aria-label se vuoi. Lo slider calcola il resto da solo. -->
+<style>
+.poa-rv{--poa-cols:1;--poa-gap:16px;box-sizing:border-box;width:100%;max-width:100%;min-width:0;position:relative;font-family:Poppins,"Montserrat",system-ui,-apple-system,"Segoe UI",sans-serif;font-size:15px;line-height:21.75px;color:#000;text-align:left}
+.poa-rv *,.poa-rv *::before,.poa-rv *::after{box-sizing:border-box}
+@media (min-width:560px){.poa-rv{--poa-cols:2}}
+@media (min-width:900px){.poa-rv{--poa-cols:3}}
+.poa-rv__stage{position:relative;padding:0}
+.poa-rv[data-poa-arrows] .poa-rv__stage{padding:0 15px}
+.poa-rv__viewport{overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;-ms-overflow-style:none;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;outline-offset:2px}
+.poa-rv__viewport::-webkit-scrollbar{display:none}
+.poa-rv__viewport:focus-visible{outline:2px solid #000}
+.poa-rv__track{display:flex;align-items:flex-start;gap:var(--poa-gap)}
+.poa-rv__item{flex:0 0 calc((100% - (var(--poa-cols) - 1) * var(--poa-gap)) / var(--poa-cols));min-width:0;scroll-snap-align:start}
+.poa-rv__card{position:relative;background:#fff;border:1px solid #d9d9d9;border-radius:12px;padding:20px;height:auto;margin:0}
+.poa-rv__ta{position:absolute;top:20px;right:20px;width:20px;height:20px;display:block;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Ccircle cx='64' cy='64' r='64' fill='%2311AD87'/%3E%3Cg fill='%23fff'%3E%3Ccircle cx='41.8' cy='66.2' r='3.7'/%3E%3Ccircle cx='86.3' cy='66.2' r='3.7'/%3E%3Cpath d='M104.2,53.2c0.9-3.2,2.4-6.2,4.4-8.9l-14.8,0c-8.9-5.5-19.1-8.4-29.6-8.2c-10.7-0.2-21.3,2.7-30.4,8.3l-13.9,0c1.9,2.7,3.4,5.6,4.3,8.8c-7.3,9.9-5.2,23.8,4.7,31c9.6,7.1,23,5.3,30.5-4l4.7,7.1l4.8-7.1c7.6,9.7,21.5,11.3,31.2,3.8C109.5,76.5,111.4,62.9,104.2,53.2z M85.6,44.3C74.3,44.6,65,53.4,64.2,64.8C63.4,53.3,54,44.4,42.5,44.2c6.8-2.8,14.2-4.3,21.6-4.2C71.5,39.9,78.8,41.3,85.6,44.3z M42.1,84.1c-9.8,0-17.7-7.9-17.7-17.7s7.9-17.7,17.7-17.7c9.8,0,17.7,7.9,17.7,17.7c0,0,0,0,0,0C59.8,76.2,51.8,84.1,42.1,84.1z M92.5,83.1c-9.2,3.4-19.4-1.3-22.8-10.5v0c-3.4-9.2,1.3-19.4,10.5-22.8c9.2-3.4,19.4,1.3,22.8,10.5C106.4,69.5,101.7,79.7,92.5,83.1z'/%3E%3Cpath d='M41.8,55.2c-6.1,0-11,4.9-11,11c0,6.1,4.9,11,11,11c6.1,0,11-4.9,11-11c0,0,0,0,0,0C52.7,60.1,47.8,55.2,41.8,55.2z M41.8,73.4c-4,0-7.2-3.2-7.2-7.2c0-4,3.2-7.2,7.2-7.2s7.2,3.2,7.2,7.2c0,0,0,0,0,0C49,70.1,45.8,73.3,41.8,73.4z'/%3E%3Cpath d='M86.3,55.2c-6.1,0-11,4.9-11,11s4.9,11,11,11c6.1,0,11-4.9,11-11c0,0,0,0,0,0C97.2,60.1,92.3,55.2,86.3,55.2z%09M86.3,73.4c-4,0-7.2-3.2-7.2-7.2c0-4,3.2-7.2,7.2-7.2c4,0,7.2,3.2,7.2,7.2c0,0,0,0,0,0C93.5,70.1,90.3,73.4,86.3,73.4z'/%3E%3C/g%3E%3C/svg%3E") center/contain no-repeat}
+.poa-rv__head{display:flex;align-items:center;gap:10px;padding-right:30px;margin:0}
+.poa-rv__avatar{flex:0 0 40px;width:40px;height:40px;border-radius:50%;overflow:hidden;display:block;background:#eee;position:relative}
+.poa-rv__img{display:block;width:40px;height:40px;object-fit:cover;border-radius:50%}
+.poa-rv__initial{display:flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:50%;background:#529ab0;color:#fff;font-size:17px;font-weight:600;line-height:1}
+.poa-rv__who{display:block;min-width:0}
+.poa-rv__name{display:block;font-size:15px;font-weight:600;line-height:21.75px;color:#000;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.poa-rv__date{display:block;font-size:13px;line-height:19px;color:#6b6b6b}
+.poa-rv__stars{display:flex;gap:2px;margin:11px 0}
+.poa-rv__dot{display:block;width:17px;height:17px;border-radius:50%;background:#00aa6c;border:2px solid #00aa6c}
+.poa-rv__dot.is-empty{background:#fff}
+.poa-rv__text{font-size:15px;line-height:21.75px;color:#000;overflow-wrap:anywhere;word-break:normal}
+.poa-rv__text strong{font-weight:600}
+.poa-rv.is-ready .poa-rv__text{max-height:87px;overflow:hidden}
+.poa-rv.is-ready .poa-rv__item.is-open .poa-rv__text{max-height:none;overflow:visible}
+.poa-rv__more{display:none;margin:0;padding:0;border:0;background:none;font:inherit;font-size:14px;line-height:21.75px;color:#6b6b6b;cursor:pointer;text-align:left}
+.poa-rv__more:hover,.poa-rv__more:focus-visible{color:#000;text-decoration:underline}
+.poa-rv.is-ready .poa-rv__more{display:block;visibility:hidden;pointer-events:none}
+.poa-rv.is-ready .poa-rv__more.is-needed{visibility:visible;pointer-events:auto}
+.poa-rv__arrow{display:none;position:absolute;top:50%;z-index:2;width:30px;height:30px;margin:-15px 0 0;padding:0;border:0;border-radius:50%;background:#fff;box-shadow:0 1px 5px rgba(0,0,0,.28);cursor:pointer}
+.poa-rv__arrow::before{content:"";position:absolute;top:50%;left:50%;width:8px;height:8px;border:solid #000;border-width:2px 2px 0 0}
+.poa-rv__arrow--prev{left:0}
+.poa-rv__arrow--prev::before{transform:translate(-30%,-50%) rotate(-135deg)}
+.poa-rv__arrow--next{right:0}
+.poa-rv__arrow--next::before{transform:translate(-70%,-50%) rotate(45deg)}
+.poa-rv__arrow:hover{background:#f3f3f3}
+.poa-rv__arrow:focus-visible{outline:2px solid #000;outline-offset:2px}
+.poa-rv[data-poa-arrows] .poa-rv__arrow{display:block}
+.poa-rv__progress{display:none;width:150px;height:3px;margin:16px auto 0;background:#d9d9d9;border-radius:2px;position:relative;overflow:hidden}
+.poa-rv.is-ready:not([data-poa-arrows]) .poa-rv__progress{display:block}
+.poa-rv__bar{position:absolute;top:0;left:0;height:100%;width:30px;background:#6b6b6b;border-radius:2px}
+@media (prefers-reduced-motion:reduce){.poa-rv__viewport{scroll-behavior:auto}}
+.poa-rv__img--a{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 334 334'%3E%3Crect width='334' height='334' fill='%23529ab0'/%3E%3Ccircle cx='166.7' cy='102.4' r='57.2' fill='%23fff' fill-opacity='.5'/%3E%3Cellipse cx='166.9' cy='318.8' rx='138.4' ry='146.7' fill='%23fff' fill-opacity='.5'/%3E%3C/svg%3E") center/cover no-repeat}
+.poa-rv__img--b{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 334 334'%3E%3Crect width='334' height='334' fill='%237952b0'/%3E%3Ccircle cx='166.7' cy='102.4' r='57.2' fill='%23fff' fill-opacity='.5'/%3E%3Cellipse cx='166.9' cy='318.8' rx='138.4' ry='146.7' fill='%23fff' fill-opacity='.5'/%3E%3C/svg%3E") center/cover no-repeat}
+
+</style>
+<div class="poa-rv" data-poa-rv>
+  <div class="poa-rv__stage">
+    <button type="button" class="poa-rv__arrow poa-rv__arrow--prev" aria-label="Recensione precedente"></button>
+    <div class="poa-rv__viewport" tabindex="0" role="region" aria-roledescription="carousel" aria-label="Recensioni dei clienti su Tripadvisor">
+      <div class="poa-rv__track">
+      <div class="poa-rv__item" role="group" aria-roledescription="slide" aria-label="1 di 10">
+        <article class="poa-rv__card">
+          <span class="poa-rv__ta" aria-hidden="true"></span>
+          <header class="poa-rv__head">
+            <span class="poa-rv__avatar"><img class="poa-rv__img" src="https://dynamic-media-cdn.tripadvisor.com/media/photo-o/1a/f6/e2/11/default-avatar-2020-41.jpg?w=80&amp;h=80&amp;s=1" alt="" width="40" height="40" loading="lazy" decoding="async" referrerpolicy="no-referrer"></span>
+            <span class="poa-rv__who">
+              <span class="poa-rv__name">francesco mauro b</span>
+              <time class="poa-rv__date" datetime="2026-11-02" data-poa-time="1793577600">2 novembre 2026</time>
+            </span>
+          </header>
+          <span class="poa-rv__stars" role="img" aria-label="Valutazione: 5 su 5"><span class="poa-rv__dot"></span><span class="poa-rv__dot"></span><span class="poa-rv__dot"></span><span class="poa-rv__dot"></span><span class="poa-rv__dot"></span></span>
+          <div class="poa-rv__text"><strong>Nel centro di Mantova</strong><br>Piccola trattoria nel centro di Mantova situata in una tranquilla piazzetta ai margini del caos turistico. Cucina locale e pugliese. Ottimi i primi scelti da me e la mia signora; eccellenti i dolci, tutti preparati in casa. Ottimo rapporto qualità / prezzo. Consigliatissimo.</div>
+          <button type="button" class="poa-rv__more" aria-expanded="false" data-open="Leggi di più" data-close="Nascondere">Leggi di più</button>
+        </article>
+      </div>
+      <div class="poa-rv__item" role="group" aria-roledescription="slide" aria-label="2 di 10">
+        <article class="poa-rv__card">
+          <span class="poa-rv__ta" aria-hidden="true"></span>
+          <header class="poa-rv__head">
+            <span class="poa-rv__avatar"><img class="poa-rv__img" src="https://dynamic-media-cdn.tripadvisor.com/media/photo-o/15/e3/c0/ee/stefania-m.jpg?w=80&amp;h=80&amp;s=1" alt="" width="40" height="40" loading="lazy" decoding="async" referrerpolicy="no-referrer"></span>
+            <span class="poa-rv__who">
+              <span class="poa-rv__name">Stefania M</span>
+              <time class="poa-rv__date" datetime="2026-11-01" data-poa-time="1793491200">1 novembre 2026</time>
+            </span>
+          </header>
+          <span class="poa-rv__stars" role="img" aria-label="Valutazione: 5 su 5"><span class="poa-rv__dot"></span><span class="poa-rv__dot"></span><span class="poa-rv__dot"></span><span class="poa-rv__dot"></span><span class="poa-rv__dot"></span></span>
+          <div class="poa-rv__text"><strong>Play of flavors</strong><br>The senses were satisfied, especially the balance of flavors resting perfectly on the taste buds. The fava bean puree was much appreciated, and the fun interplay between the pumpkin and the gorgonzola in the risotto brings a smile!</div>
+          <button type="button" class="poa-rv__more" aria-expanded="false" data-open="Leggi di più" data-close="Nascondere">Leggi di più</button>
+        </article>
+      </div>
+      <div class="poa-rv__item" role="group" aria-roledescription="slide" aria-label="3 di 10">
+        <article class="poa-rv__card">
+          <span class="poa-rv__ta" aria-hidden="true"></span>
+          <header class="poa-rv__head">
+            <span class="poa-rv__avatar"><img class="poa-rv__img" src="https://dynamic-media-cdn.tripadvisor.com/media/photo-o/1a/f6/f2/59/default-avatar-2020-24.jpg?w=80&amp;h=80&amp;s=1" alt="" width="40" height="40" loading="lazy" decoding="async" referrerpolicy="no-referrer"></span>
+            <span class="poa-rv__who">
+              <span class="poa-rv__name">marrio</span>
+              <time class="poa-rv__date" datetime="2026-11-01" data-poa-time="1793491200">1 novembre 2026</time>
+            </span>
+          </header>
+          <span class="poa-rv__stars" role="img" aria-label="Valutazione: 5 su 5"><span class="poa-rv__dot"></span><span class="poa-rv__dot"></span><span class="poa-rv__dot"></span><span class="poa-rv__dot"></span><span class="poa-rv__dot"></span></span>
+          <div class="poa-rv__text"><strong>Evening in Mantua</strong><br>Pleasant evening, intimate and convivial atmosphere, excellent cuisine, impeccable product quality in full respect of tradition. An experience to repeat.</div>
+          <button type="button" class="poa-rv__more" aria-expanded="false" data-open="Leggi di più" data-close="Nascondere">Leggi di più</button>
+        </article>
+      </div>
+      <div class="poa-rv__item" role="group" aria-roledescription="slide" aria-label="4 di 10">
+        <article class="poa-rv__card">
+          <span class="poa-rv__ta" aria-hidden="true"></span>
+          <header class="poa-rv__head">
+            <span class="poa-rv__avatar"><img class="poa-rv__img" src="https://dynamic-media-cdn.tripadvisor.com/media/photo-o/1a/f6/f2/b8/default-avatar-2020-26.jpg?w=80&amp;h=80&amp;s=1" alt="" width="40" height="40" loading="lazy" decoding="async" referrerpolicy="no-referrer"></span>
+            <span class="poa-rv__who">
+              <span class="poa-rv__name">Dario D</span>
+              <time class="poa-rv__date" datetime="2026-10-30" data-poa-time="1793318400">30 ottobre 2026</time>
+            </span>
+          </header>
+          <span class="poa-rv__stars" role="img" aria-label="Valutazione: 5 su 5"><span class="poa-rv__dot"></span><span class="poa-rv__dot"></span><span class="poa-rv__dot"></span><span class="poa-rv__dot"></span><span class="poa-rv__dot"></span></span>
+          <div class="poa-rv__text"><strong>A fantastic experience!</strong><br>Amazing service and very high food quality. Absolutely recommended!</div>
+          <button type="button" class="poa-rv__more" aria-expanded="false" data-open="Leggi di più" data-close="Nascondere">Leggi di più</button>
+        </article>
+      </div>
+      <div class="poa-rv__item" role="group" aria-roledescription="slide" aria-label="5 di 10">
+        <article class="poa-rv__card">
+          <span class="poa-rv__ta" aria-hidden="true"></span>
+          <header class="poa-rv__head">
+            <span class="poa-rv__avatar"><img class="poa-rv__img" src="https://dynamic-media-cdn.tripadvisor.com/media/photo-o/1a/f6/f1/79/default-avatar-2020-21.jpg?w=80&amp;h=80&amp;s=1" alt="" width="40" height="40" loading="lazy" decoding="async" referrerpolicy="no-referrer"></span>
+            <span class="poa-rv__who">
+              <span class="poa-rv__name">Olha K</span>
+              <time class="poa-rv__date" datetime="2026-10-30" data-poa-time="1793318400">30 ottobre 2026</time>
+            </span>
+          </header>
+          <span class="poa-rv__stars" role="img" aria-label="Valutazione: 5 su 5"><span class="poa-rv__dot"></span><span class="poa-rv__dot"></span><span class="poa-rv__dot"></span><span class="poa-rv__dot"></span><span class="poa-rv__dot"></span></span>
+          <div class="poa-rv__text"><strong>Excellent</strong><br>Everything was delicious! Tasty dishes, excellent service, and a welcoming environment. We will definitely be back!</div>
+          <button type="button" class="poa-rv__more" aria-expanded="false" data-open="Leggi di più" data-close="Nascondere">Leggi di più</button>
+        </article>
+      </div>
+      <div class="poa-rv__item" role="group" aria-roledescription="slide" aria-label="6 di 10">
+        <article class="poa-rv__card">
+          <span class="poa-rv__ta" aria-hidden="true"></span>
+          <header class="poa-rv__head">
+            <span class="poa-rv__avatar"><img class="poa-rv__img" src="https://dynamic-media-cdn.tripadvisor.com/media/photo-o/1a/f6/f4/d0/default-avatar-2020-33.jpg?w=80&amp;h=80&amp;s=1" alt="" width="40" height="40" loading="lazy" decoding="async" referrerpolicy="no-referrer"></span>
+            <span class="poa-rv__who">
+              <span class="poa-rv__name">Nicol</span>
+              <time class="poa-rv__date" datetime="2026-10-25" data-poa-time="1792886400">25 ottobre 2026</time>
+            </span>
+          </header>
+          <span class="poa-rv__stars" role="img" aria-label="Valutazione: 5 su 5"><span class="poa-rv__dot"></span><span class="poa-rv__dot"></span><span class="poa-rv__dot"></span><span class="poa-rv__dot"></span><span class="poa-rv__dot"></span></span>
+          <div class="poa-rv__text"><strong>Excellent experience</strong><br>Top! Excellent service, delicious food, I recommend it!</div>
+          <button type="button" class="poa-rv__more" aria-expanded="false" data-open="Leggi di più" data-close="Nascondere">Leggi di più</button>
+        </article>
+      </div>
+      <div class="poa-rv__item" role="group" aria-roledescription="slide" aria-label="7 di 10">
+        <article class="poa-rv__card">
+          <span class="poa-rv__ta" aria-hidden="true"></span>
+          <header class="poa-rv__head">
+            <span class="poa-rv__avatar"><span class="poa-rv__img poa-rv__img--a" aria-hidden="true"></span></span>
+            <span class="poa-rv__who">
+              <span class="poa-rv__name">Emanuele A</span>
+              <time class="poa-rv__date" datetime="2026-10-25" data-poa-time="1792886400">25 ottobre 2026</time>
+            </span>
+          </header>
+          <span class="poa-rv__stars" role="img" aria-label="Valutazione: 4 su 5"><span class="poa-rv__dot"></span><span class="poa-rv__dot"></span><span class="poa-rv__dot"></span><span class="poa-rv__dot"></span><span class="poa-rv__dot is-empty"></span></span>
+          <div class="poa-rv__text"><strong>Top-notch risotto!</strong><br>Had lunch with cousins at this restaurant located in the square behind the Basilica of Sant’Andrea. Welcoming atmosphere, diligent and kind staff, excellent food. The verdict goes above all to one of the Mantuan dishes par excellence, the risotto alla pilota, which turned out to be exquisite! The desserts were also good, the sbrisolona and the torta delle rose with zabaglione. Well done!</div>
+          <button type="button" class="poa-rv__more" aria-expanded="false" data-open="Leggi di più" data-close="Nascondere">Leggi di più</button>
+        </article>
+      </div>
+      <div class="poa-rv__item" role="group" aria-roledescription="slide" aria-label="8 di 10">
+        <article class="poa-rv__card">
+          <span class="poa-rv__ta" aria-hidden="true"></span>
+          <header class="poa-rv__head">
+            <span class="poa-rv__avatar"><img class="poa-rv__img" src="https://dynamic-media-cdn.tripadvisor.com/media/photo-o/1a/f6/f6/0d/default-avatar-2020-34.jpg?w=80&amp;h=80&amp;s=1" alt="" width="40" height="40" loading="lazy" decoding="async" referrerpolicy="no-referrer"></span>
+            <span class="poa-rv__who">
+              <span class="poa-rv__name">Matteo M</span>
+              <time class="poa-rv__date" datetime="2026-10-24" data-poa-time="1792800000">24 ottobre 2026</time>
+            </span>
+          </header>
+          <span class="poa-rv__stars" role="img" aria-label="Valutazione: 4 su 5"><span class="poa-rv__dot"></span><span class="poa-rv__dot"></span><span class="poa-rv__dot"></span><span class="poa-rv__dot"></span><span class="poa-rv__dot is-empty"></span></span>
+          <div class="poa-rv__text"><strong>A must-try</strong><br>Very delicious and everyone is kind, recommended</div>
+          <button type="button" class="poa-rv__more" aria-expanded="false" data-open="Leggi di più" data-close="Nascondere">Leggi di più</button>
+        </article>
+      </div>
+      <div class="poa-rv__item" role="group" aria-roledescription="slide" aria-label="9 di 10">
+        <article class="poa-rv__card">
+          <span class="poa-rv__ta" aria-hidden="true"></span>
+          <header class="poa-rv__head">
+            <span class="poa-rv__avatar"><span class="poa-rv__img poa-rv__img--b" aria-hidden="true"></span></span>
+            <span class="poa-rv__who">
+              <span class="poa-rv__name">Daydream13427645824</span>
+              <time class="poa-rv__date" datetime="2026-10-24" data-poa-time="1792800000">24 ottobre 2026</time>
+            </span>
+          </header>
+          <span class="poa-rv__stars" role="img" aria-label="Valutazione: 5 su 5"><span class="poa-rv__dot"></span><span class="poa-rv__dot"></span><span class="poa-rv__dot"></span><span class="poa-rv__dot"></span><span class="poa-rv__dot"></span></span>
+          <div class="poa-rv__text"><strong>Dinner of typical Mantuan cuisine</strong><br>Very delicious dinner, cozy atmosphere, and very kind staff, I highly recommend it.</div>
+          <button type="button" class="poa-rv__more" aria-expanded="false" data-open="Leggi di più" data-close="Nascondere">Leggi di più</button>
+        </article>
+      </div>
+      <div class="poa-rv__item" role="group" aria-roledescription="slide" aria-label="10 di 10">
+        <article class="poa-rv__card">
+          <span class="poa-rv__ta" aria-hidden="true"></span>
+          <header class="poa-rv__head">
+            <span class="poa-rv__avatar"><img class="poa-rv__img" src="https://dynamic-media-cdn.tripadvisor.com/media/photo-o/1a/f6/e9/ef/default-avatar-2020-66.jpg?w=80&amp;h=80&amp;s=1" alt="" width="40" height="40" loading="lazy" decoding="async" referrerpolicy="no-referrer"></span>
+            <span class="poa-rv__who">
+              <span class="poa-rv__name">Viola B</span>
+              <time class="poa-rv__date" datetime="2026-10-24" data-poa-time="1792800000">24 ottobre 2026</time>
+            </span>
+          </header>
+          <span class="poa-rv__stars" role="img" aria-label="Valutazione: 5 su 5"><span class="poa-rv__dot"></span><span class="poa-rv__dot"></span><span class="poa-rv__dot"></span><span class="poa-rv__dot"></span><span class="poa-rv__dot"></span></span>
+          <div class="poa-rv__text"><strong>Cozy osteria in the heart of Mantua</strong><br>Small and cozy traditional osteria with homemade pasta and typical dishes from the Mantuan tradition, located in the heart of the city. Very friendly and reliable staff</div>
+          <button type="button" class="poa-rv__more" aria-expanded="false" data-open="Leggi di più" data-close="Nascondere">Leggi di più</button>
+        </article>
+      </div>
+      </div>
+    </div>
+    <button type="button" class="poa-rv__arrow poa-rv__arrow--next" aria-label="Recensione successiva"></button>
+  </div>
+  <div class="poa-rv__progress" aria-hidden="true"><span class="poa-rv__bar"></span></div>
+</div>
+<script>
+(function () {
+  if (window.poaRvInit) { window.poaRvInit(); return; }
+  var uid = 0;
+  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var fmt = null;
+  try { fmt = new Intl.DateTimeFormat('it-IT', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/Rome' }); } catch (e) {}
+
+  function rel(ts) {
+    var d = Math.floor((Date.now() / 1000 - ts) / 86400);
+    if (d < 1) return 'oggi';
+    if (d < 7) return d + (d === 1 ? ' giorno' : ' giorni') + ' fa';
+    if (d < 30) { var w = Math.floor(d / 7); return w + (w === 1 ? ' settimana' : ' settimane') + ' fa'; }
+    if (d < 365) { var m = Math.floor(d / 30); return m + (m === 1 ? ' mese' : ' mesi') + ' fa'; }
+    var y = Math.floor(d / 365); return y + (y === 1 ? ' anno' : ' anni') + ' fa';
+  }
+
+  function setup(root) {
+    if (root.getAttribute('data-poa-ready')) return;
+    root.setAttribute('data-poa-ready', '1');
+    var vp = root.querySelector('.poa-rv__viewport');
+    var items = [].slice.call(root.querySelectorAll('.poa-rv__item'));
+    var prev = root.querySelector('.poa-rv__arrow--prev');
+    var next = root.querySelector('.poa-rv__arrow--next');
+    var bar = root.querySelector('.poa-rv__bar');
+    var progress = root.querySelector('.poa-rv__progress');
+    var stopped = false, hover = false, timer = null, hidden = false;
+    if (!vp || !items.length) return;
+
+    /* date relative */
+    items.forEach(function (it) {
+      var t = it.querySelector('[data-poa-time]');
+      if (!t) return;
+      var ts = parseInt(t.getAttribute('data-poa-time'), 10);
+      if (!ts) return;
+      var full = t.textContent;
+      t.textContent = rel(ts);
+      t.setAttribute('title', fmt ? fmt.format(new Date(ts * 1000)) : full);
+    });
+
+    /* foto profilo: se non si carica, iniziale del nome */
+    function fallback(img) {
+      var av = img.parentNode, nm = it_name(img);
+      var s = document.createElement('span');
+      s.className = 'poa-rv__initial';
+      s.setAttribute('aria-hidden', 'true');
+      s.textContent = nm ? nm.charAt(0).toUpperCase() : '?';
+      av.replaceChild(s, img);
+    }
+    function it_name(img) {
+      var c = img.closest ? img.closest('.poa-rv__card') : null;
+      var n = c && c.querySelector('.poa-rv__name');
+      return n ? n.textContent.trim() : '';
+    }
+    [].slice.call(root.querySelectorAll('img.poa-rv__img')).forEach(function (img) {
+      img.addEventListener('error', function () { fallback(img); });
+      if (img.complete && img.naturalWidth === 0 && img.getAttribute('src')) fallback(img);
+    });
+
+    /* leggi di più */
+    items.forEach(function (it) {
+      var tx = it.querySelector('.poa-rv__text'), btn = it.querySelector('.poa-rv__more');
+      if (!tx || !btn) return;
+      var id = 'poa-rv-t' + (++uid);
+      tx.id = id; btn.setAttribute('aria-controls', id);
+      btn.addEventListener('click', function () {
+        var open = !it.classList.contains('is-open');
+        it.classList.toggle('is-open', open);
+        btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+        btn.textContent = btn.getAttribute(open ? 'data-close' : 'data-open');
+        halt();
+      });
+    });
+    function measure() {
+      items.forEach(function (it) {
+        var tx = it.querySelector('.poa-rv__text'), btn = it.querySelector('.poa-rv__more');
+        if (!tx || !btn || it.classList.contains('is-open')) return;
+        btn.classList.toggle('is-needed', tx.scrollHeight > tx.clientHeight + 1);
+      });
+    }
+
+    /* colonne e frecce in base alla larghezza del contenitore */
+    function layout() {
+      var w = root.clientWidth;
+      var cols = w >= 900 ? 3 : (w >= 560 ? 2 : 1);
+      root.style.setProperty('--poa-cols', cols);
+      if (w >= 900) root.setAttribute('data-poa-arrows', ''); else root.removeAttribute('data-poa-arrows');
+      root.setAttribute('data-poa-cols', cols);
+      measure();
+      progressUpdate();
+    }
+    function step() {
+      var a = items[0], b = items[1];
+      return b ? b.offsetLeft - a.offsetLeft : a.offsetWidth;
+    }
+    function maxScroll() { return vp.scrollWidth - vp.clientWidth; }
+    function go(dir, auto) {
+      var s = step(), left = vp.scrollLeft, mx = maxScroll(), target;
+      if (dir > 0) target = left >= mx - 2 ? 0 : Math.min(mx, Math.round(left / s + 1) * s);
+      else target = left <= 2 ? mx : Math.max(0, Math.round(left / s - 1) * s);
+      vp.scrollTo({ left: target, behavior: reduce ? 'auto' : 'smooth' });
+    }
+    function progressUpdate() {
+      if (!bar || !progress) return;
+      var tw = progress.clientWidth || 150, mx = maxScroll();
+      var bw = mx > 0 ? Math.max(20, Math.round(tw * vp.clientWidth / vp.scrollWidth)) : tw;
+      bar.style.width = bw + 'px';
+      bar.style.left = (mx > 0 ? Math.round((tw - bw) * (vp.scrollLeft / mx)) : 0) + 'px';
+    }
+    vp.addEventListener('scroll', progressUpdate, { passive: true });
+
+    /* autoplay: 6 s, si ferma con mouse, dopo un'interazione e con reduced-motion */
+    function halt() { stopped = true; clearInterval(timer); timer = null; }
+    function tick() { if (!stopped && !hover && !hidden && !document.hidden) go(1, true); }
+    if (!reduce) timer = setInterval(tick, 6000);
+    root.addEventListener('mouseenter', function () { hover = true; });
+    root.addEventListener('mouseleave', function () { hover = false; });
+    root.addEventListener('focusin', function () { hover = true; });
+    root.addEventListener('focusout', function () { hover = false; });
+    ['pointerdown', 'touchstart', 'wheel', 'keydown'].forEach(function (ev) {
+      vp.addEventListener(ev, halt, { passive: true });
+    });
+    if (window.IntersectionObserver) {
+      new IntersectionObserver(function (e) { hidden = !e[0].isIntersecting; }).observe(root);
+    }
+
+    if (prev) prev.addEventListener('click', function () { halt(); go(-1); });
+    if (next) next.addEventListener('click', function () { halt(); go(1); });
+    vp.addEventListener('keydown', function (e) {
+      if (e.target !== vp) return;
+      if (e.key === 'ArrowRight') { e.preventDefault(); go(1); }
+      else if (e.key === 'ArrowLeft') { e.preventDefault(); go(-1); }
+      else if (e.key === 'Home') { e.preventDefault(); vp.scrollTo({ left: 0, behavior: reduce ? 'auto' : 'smooth' }); }
+      else if (e.key === 'End') { e.preventDefault(); vp.scrollTo({ left: maxScroll(), behavior: reduce ? 'auto' : 'smooth' }); }
+    });
+
+    root.classList.add('is-ready');
+    layout();
+    if (window.ResizeObserver) new ResizeObserver(layout).observe(root);
+    else window.addEventListener('resize', layout);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(measure);
+    window.addEventListener('load', measure);
+  }
+
+  function init() {
+    [].slice.call(document.querySelectorAll('[data-poa-rv]')).forEach(setup);
+  }
+  window.poaRvInit = init;
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+})();
+
+</script>
